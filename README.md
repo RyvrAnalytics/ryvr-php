@@ -29,6 +29,8 @@
   </picture>
 </p>
 
+> **The next version is being built in Go at [RyvrAnalytics/ryvr](https://github.com/RyvrAnalytics/ryvr).** This repository holds the PHP version, which is the one to run today. If you cloned it under its old name, run `git remote set-url origin https://github.com/RyvrAnalytics/ryvr-php.git`.
+
 ## What is RYVR?
 
 RYVR counts visits without cookies, filters out bots, AI agents and monitoring probes, and puts all of your sites side by side. Each organization can hold many sites, give clients access to only their own, and let AI assistants read the numbers over MCP.
