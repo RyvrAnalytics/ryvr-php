@@ -120,3 +120,13 @@ it('does not share cached results between scopes containing malformed filter tex
         ->and($firstQuery->cacheKey('summary'))->not->toBe($firstQuery->cacheKey('timeseries'))
         ->and($firstQuery->cacheKey('summary'))->not->toBe($firstQuery->withFilters(['country' => '!'.chr(254)])->cacheKey('summary'));
 });
+
+it('qualifies filter columns, so a selected alias cannot stand in for one', function () {
+    $query = Query::forPeriod(['00000000-0000-7000-8000-000000000001'], '30d', 'UTC', ['channel' => 'Search']);
+    $this->analytics->export($query);
+    $this->analytics->summary($query);
+
+    foreach ($this->clickhouse->queries as $sent) {
+        expect($sent['sql'])->toContain('events.project_id IN {projects:Array(UUID)}', 'events.channel = ');
+    }
+});

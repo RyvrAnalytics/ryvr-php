@@ -736,11 +736,12 @@ class Analytics
         $params['from'] = $query->from;
         $params['to'] = $query->to;
 
-        $sql = 'project_id IN {projects:Array(UUID)} AND ts >= {from:DateTime64(3)} AND ts < {to:DateTime64(3)}';
+        // Columns are qualified because some queries select a value under its column's name.
+        $sql = 'events.project_id IN {projects:Array(UUID)} AND events.ts >= {from:DateTime64(3)} AND events.ts < {to:DateTime64(3)}';
 
         $i = 0;
         foreach ($query->filters as $dimension => $value) {
-            $column = Query::DIMENSIONS[$dimension];
+            $column = 'events.'.Query::DIMENSIONS[$dimension];
             $negate = str_starts_with($value, '!');
             $value = $negate ? substr($value, 1) : $value;
             $name = 'f'.$i++;
