@@ -8,7 +8,7 @@ releases do not receive security fixes.
 ## Report a vulnerability
 
 Use **Report a vulnerability** on the repository's **Security** tab to open a
-[private security advisory](https://github.com/RyvrAnalytics/ryvr/security/advisories/new).
+[private security advisory](https://github.com/RyvrAnalytics/ryvr-php/security/advisories/new).
 Never report a vulnerability in a public issue, pull request or discussion.
 
 Include:

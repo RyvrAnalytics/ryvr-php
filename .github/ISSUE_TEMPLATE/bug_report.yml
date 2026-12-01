@@ -5,7 +5,7 @@ body:
     attributes:
       value: |
         Search existing issues before reporting a bug. Remove secrets and personal data from anything you share.
-        For security issues, follow [Security](https://github.com/RyvrAnalytics/ryvr/blob/main/SECURITY.md) and report privately.
+        For security issues, follow [Security](https://github.com/RyvrAnalytics/ryvr-php/blob/main/SECURITY.md) and report privately.
   - type: input
     id: version
     attributes:

@@ -5,7 +5,7 @@ body:
     attributes:
       value: |
         Search existing issues first. For larger changes, agree on the scope before starting work.
-        For security issues, follow [Security](https://github.com/RyvrAnalytics/ryvr/blob/main/SECURITY.md) and report privately.
+        For security issues, follow [Security](https://github.com/RyvrAnalytics/ryvr-php/blob/main/SECURITY.md) and report privately.
   - type: textarea
     id: problem
     attributes:

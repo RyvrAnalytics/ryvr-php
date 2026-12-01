@@ -9,7 +9,7 @@
 ## Install
 
 ```bash
-git clone https://github.com/RyvrAnalytics/ryvr.git && cd ryvr
+git clone https://github.com/RyvrAnalytics/ryvr-php.git && cd ryvr-php
 cp .env.production.example .env
 ```
 

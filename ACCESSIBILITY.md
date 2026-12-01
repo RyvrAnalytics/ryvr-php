@@ -30,7 +30,7 @@ and keyboard and screen-reader access still need a complete review.
 
 ## Report a problem
 
-Open a GitHub issue with the [Accessibility template](https://github.com/RyvrAnalytics/ryvr/issues/new?template=accessibility.yml).
+Open a GitHub issue with the [Accessibility template](https://github.com/RyvrAnalytics/ryvr-php/issues/new?template=accessibility.yml).
 Include the page or widget, what you tried, what happened and what you expected.
 Add your browser, operating system and assistive technology, if used. Screenshots
 or a recording can help; remove personal data and secrets before sharing.
