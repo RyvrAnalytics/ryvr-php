@@ -437,7 +437,7 @@ class Analytics
      */
     public function now(string $projectId, string $timezone): array
     {
-        return Cache::remember('ryvr:now:'.$projectId, 5, function () use ($projectId, $timezone) {
+        return Cache::remember('ryvr:now:'.$projectId.':'.$timezone, 5, function () use ($projectId, $timezone) {
             $params = ['p' => $projectId, 'tz' => $timezone];
             $window = "project_id = {p:UUID} AND ts >= now64(3) - INTERVAL 30 MINUTE AND name != 'engagement'";
 

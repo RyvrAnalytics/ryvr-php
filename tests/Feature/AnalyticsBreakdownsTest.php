@@ -2,6 +2,7 @@
 
 use App\Analytics\Analytics;
 use App\Analytics\Query;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Route;
 use Tests\Fakes\FakeClickHouse;
 
@@ -129,4 +130,15 @@ it('qualifies filter columns, so a selected alias cannot stand in for one', func
     foreach ($this->clickhouse->queries as $sent) {
         expect($sent['sql'])->toContain('events.project_id IN {projects:Array(UUID)}', 'events.channel = ');
     }
+});
+
+it('uses each requested timezone for live chart labels', function () {
+    $project = $this->query->projectIds[0];
+    $this->travelTo(CarbonImmutable::parse('2026-03-08 10:00', 'UTC'));
+
+    $utc = $this->analytics->now($project, 'UTC');
+    $india = $this->analytics->now($project, 'Asia/Kolkata');
+
+    expect($utc['minutes'][29]['minute'])->toBe('10:00')
+        ->and($india['minutes'][29]['minute'])->toBe('15:30');
 });
