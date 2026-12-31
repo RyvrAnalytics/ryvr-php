@@ -110,7 +110,15 @@ final class Query
     {
         $seconds = $this->to->getTimestamp() - $this->from->getTimestamp();
 
-        return new self($this->projectIds, $this->from->subSeconds($seconds), $this->from, $this->timezone, $this->filters, 'custom');
+        $start = $this->from->setTimezone($this->timezone);
+        $end = $this->to->setTimezone($this->timezone);
+        $previous = $this->from->subSeconds($seconds);
+
+        if ($this->period !== '24h' && $start->isStartOfDay() && $end->isStartOfDay()) {
+            $previous = $start->subDays((int) $start->diffInDays($end));
+        }
+
+        return new self($this->projectIds, $previous, $this->from, $this->timezone, $this->filters, 'custom');
     }
 
     /**

@@ -16,3 +16,19 @@ it('counts a repeated reporting hour once and skips a missing hour', function ()
         ->and(array_slice($fall, 1, 2))->toBe(['2026-11-01 01:00', '2026-11-01 02:00'])
         ->and($hours('2026-03-08'))->toHaveCount(23);
 });
+
+it('keeps the preceding calendar period on local date boundaries', function (string $date) {
+    $zone = 'America/Edmonton';
+    $start = CarbonImmutable::parse($date, $zone);
+    $query = new Query([], $start, $start->addDay(), $zone);
+
+    expect($query->previous()->from->equalTo($start->subDay()))->toBeTrue()
+        ->and($query->previous()->to->equalTo($start))->toBeTrue();
+})->with(['2026-03-08', '2026-11-01']);
+
+it('preserves elapsed time for intraday comparisons', function () {
+    $start = CarbonImmutable::parse('2026-03-08 01:30', 'America/Edmonton');
+    $query = new Query([], $start, $start->addHours(2), 'America/Edmonton');
+
+    expect($query->previous()->from->getTimestamp())->toBe($start->getTimestamp() - 7200);
+});
