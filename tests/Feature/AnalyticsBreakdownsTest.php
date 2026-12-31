@@ -142,3 +142,12 @@ it('uses each requested timezone for live chart labels', function () {
     expect($utc['minutes'][29]['minute'])->toBe('10:00')
         ->and($india['minutes'][29]['minute'])->toBe('15:30');
 });
+
+it('bounds every live query at the current time', function () {
+    $this->analytics->now($this->query->projectIds[0], 'UTC');
+
+    expect($this->clickhouse->queries)->toHaveCount(5);
+    foreach ($this->clickhouse->queries as $sent) {
+        expect($sent['sql'])->toContain('ts <= now64(3)');
+    }
+});

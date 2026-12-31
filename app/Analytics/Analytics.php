@@ -439,7 +439,7 @@ class Analytics
     {
         return Cache::remember('ryvr:now:'.$projectId.':'.$timezone, 5, function () use ($projectId, $timezone) {
             $params = ['p' => $projectId, 'tz' => $timezone];
-            $window = "project_id = {p:UUID} AND ts >= now64(3) - INTERVAL 30 MINUTE AND name != 'engagement'";
+            $window = "project_id = {p:UUID} AND ts >= now64(3) - INTERVAL 30 MINUTE AND ts <= now64(3) AND name != 'engagement'";
 
             $rows = $this->clickhouse->select(
                 "SELECT formatDateTime(toStartOfMinute(toTimeZone(ts, {tz:String})), '%H:%i') AS minute,"
@@ -464,7 +464,7 @@ class Analytics
                 ),
             );
 
-            $recent = "project_id = {p:UUID} AND ts >= now64(3) - INTERVAL 5 MINUTE AND name != 'engagement'";
+            $recent = "project_id = {p:UUID} AND ts >= now64(3) - INTERVAL 5 MINUTE AND ts <= now64(3) AND name != 'engagement'";
 
             return [
                 'online' => $this->realtime([$projectId])[$projectId] ?? 0,
@@ -512,7 +512,7 @@ class Analytics
 
         $rows = Cache::remember('ryvr:rt:'.sha1(implode(',', $projectIds)), 15, fn () => $this->clickhouse->select(
             'SELECT toString(project_id) AS project, uniq(visitor_id) AS visitors FROM events'
-            .' WHERE project_id IN {projects:Array(UUID)} AND ts >= now64(3) - INTERVAL 5 MINUTE GROUP BY project',
+            .' WHERE project_id IN {projects:Array(UUID)} AND ts >= now64(3) - INTERVAL 5 MINUTE AND ts <= now64(3) GROUP BY project',
             ['projects' => $projectIds],
         ));
 
