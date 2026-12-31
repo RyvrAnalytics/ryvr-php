@@ -29,7 +29,7 @@
   </picture>
 </p>
 
-> **The next version is being built in Go at [RyvrAnalytics/ryvr](https://github.com/RyvrAnalytics/ryvr).** This repository holds the PHP version, which is the one to run today. If you cloned it under its old name, run `git remote set-url origin https://github.com/RyvrAnalytics/ryvr-php.git`.
+> **This repository contains the PHP edition.** The Rust edition lives at [RyvrAnalytics/ryvr](https://github.com/RyvrAnalytics/ryvr). Use the [PHP self-hosting guide](docs/self-hosting.md) for this checkout. If you cloned it under its old name, run `git remote set-url origin https://github.com/RyvrAnalytics/ryvr-php.git`.
 
 ## What is RYVR?
 
