@@ -17,10 +17,11 @@ export function formatExact(value: number): string {
 
 /** Seconds -> "3m 12s". */
 export function formatDuration(seconds: number): string {
-    if (!seconds) return '0s';
-    const h = Math.floor(seconds / 3600);
-    const m = Math.floor((seconds % 3600) / 60);
-    const s = Math.round(seconds % 60);
+    if (!Number.isFinite(seconds) || seconds <= 0) return '0s';
+    const total = Math.round(seconds);
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const s = total % 60;
     if (h) return `${h}h ${m}m`;
     if (m) return `${m}m ${s}s`;
     return `${s}s`;
@@ -38,7 +39,7 @@ export function change(current: number, previous: number): number | null {
 
 export function formatChange(value: number | null): string {
     if (value === null) return 'new';
-    const rounded = Math.round(value);
+    const rounded = Math.sign(value) * Math.round(Math.abs(value));
     return `${rounded > 0 ? '+' : ''}${rounded}%`;
 }
 
