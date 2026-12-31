@@ -27,6 +27,18 @@ const moreLabel = computed(() => {
     return more.find((p) => p.value === props.period)?.label ?? 'More';
 });
 
+function openCustom() {
+    // Inertia keeps this component mounted between period changes.
+    customFrom.value = props.from;
+    customTo.value = props.to;
+    customOpen.value = true;
+}
+
+function choosePeriod(period: string) {
+    customOpen.value = false;
+    emit('change', period);
+}
+
 function applyCustom() {
     if (customFrom.value && customTo.value) {
         emit('change', 'custom', customFrom.value, customTo.value);
@@ -55,7 +67,7 @@ function applyCustom() {
                         ? 'bg-foreground text-background'
                         : 'text-muted-foreground hover:text-foreground'
                 "
-                @click="emit('change', p.value)"
+                @click="choosePeriod(p.value)"
             >
                 {{ p.short }}
             </button>
@@ -79,12 +91,12 @@ function applyCustom() {
                 <DropdownMenuItem
                     v-for="p in more"
                     :key="p.value"
-                    @select="emit('change', p.value)"
+                    @select="choosePeriod(p.value)"
                 >
                     {{ p.label }}
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem @select="customOpen = true"
+                <DropdownMenuItem @select="openCustom"
                     >Custom range…</DropdownMenuItem
                 >
             </DropdownMenuContent>
@@ -94,6 +106,7 @@ function applyCustom() {
             v-if="customOpen"
             class="flex items-center gap-2 text-sm"
             @submit.prevent="applyCustom"
+            @keydown.esc.prevent="customOpen = false"
         >
             <label class="sr-only" for="period-from">From</label>
             <input
