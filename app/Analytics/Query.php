@@ -169,7 +169,12 @@ final class Query
         $buckets = [];
 
         for ($guard = 0; $cursor < $end && $guard < 2000; $guard++) {
-            $buckets[] = $cursor->format($format);
+            // ClickHouse groups by wall-clock label, including both occurrences
+            // of the hour when daylight saving time ends.
+            $key = $cursor->format($format);
+            if (end($buckets) !== $key) {
+                $buckets[] = $key;
+            }
             $cursor = match ($interval) {
                 'hour' => $cursor->addHour(),
                 'day' => $cursor->addDay(),
