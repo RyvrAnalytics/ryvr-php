@@ -110,7 +110,15 @@ final class Query
     {
         $seconds = $this->to->getTimestamp() - $this->from->getTimestamp();
 
-        return new self($this->projectIds, $this->from->subSeconds($seconds), $this->from, $this->timezone, $this->filters, 'custom');
+        $start = $this->from->setTimezone($this->timezone);
+        $end = $this->to->setTimezone($this->timezone);
+        $previous = $this->from->subSeconds($seconds);
+
+        if ($this->period !== '24h' && $start->isStartOfDay() && $end->isStartOfDay()) {
+            $previous = $start->subDays((int) $start->diffInDays($end));
+        }
+
+        return new self($this->projectIds, $previous, $this->from, $this->timezone, $this->filters, 'custom');
     }
 
     /**
@@ -169,7 +177,12 @@ final class Query
         $buckets = [];
 
         for ($guard = 0; $cursor < $end && $guard < 2000; $guard++) {
-            $buckets[] = $cursor->format($format);
+            // ClickHouse groups by wall-clock label, including both occurrences
+            // of the hour when daylight saving time ends.
+            $key = $cursor->format($format);
+            if (end($buckets) !== $key) {
+                $buckets[] = $key;
+            }
             $cursor = match ($interval) {
                 'hour' => $cursor->addHour(),
                 'day' => $cursor->addDay(),
@@ -182,9 +195,12 @@ final class Query
 
     public function cacheKey(string $kind, mixed ...$extra): string
     {
+        $filters = $this->filters;
+        ksort($filters);
+
         return 'ryvr:q:'.hash('sha256', serialize([
             $kind, $this->projectIds, $this->from->getTimestamp(), $this->to->getTimestamp(),
-            $this->timezone, $this->filters, $extra,
+            $this->timezone, $filters, $extra,
         ]));
     }
 }

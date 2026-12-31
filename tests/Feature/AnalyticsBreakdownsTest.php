@@ -2,6 +2,7 @@
 
 use App\Analytics\Analytics;
 use App\Analytics\Query;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Route;
 use Tests\Fakes\FakeClickHouse;
 
@@ -129,4 +130,45 @@ it('qualifies filter columns, so a selected alias cannot stand in for one', func
     foreach ($this->clickhouse->queries as $sent) {
         expect($sent['sql'])->toContain('events.project_id IN {projects:Array(UUID)}', 'events.channel = ');
     }
+});
+
+it('uses each requested timezone for live chart labels', function () {
+    $project = $this->query->projectIds[0];
+    $this->travelTo(CarbonImmutable::parse('2026-03-08 10:00', 'UTC'));
+
+    $utc = $this->analytics->now($project, 'UTC');
+    $india = $this->analytics->now($project, 'Asia/Kolkata');
+
+    expect($utc['minutes'][29]['minute'])->toBe('10:00')
+        ->and($india['minutes'][29]['minute'])->toBe('15:30');
+});
+
+it('bounds every live query at the current time', function () {
+    $this->analytics->now($this->query->projectIds[0], 'UTC');
+
+    expect($this->clickhouse->queries)->toHaveCount(5);
+    foreach ($this->clickhouse->queries as $sent) {
+        expect($sent['sql'])->toContain('ts <= now64(3)');
+    }
+});
+
+it('matches page filters to the stored path without trailing slashes', function (string $page, string $expected) {
+    $this->analytics->breakdown($this->query->withFilters(['page' => $page]), 'country');
+
+    expect($this->clickhouse->queries[0]['params']['f0'])->toBe($expected);
+})->with([['/', '/'], ['/pricing/', '/pricing'], ['!/docs///', '/docs'], ['/blog/*/', '/blog/%']]);
+
+it('counts matching events without reducing visits to matching rows', function () {
+    $query = $this->query->withFilters(['event' => 'Signup', 'channel' => 'Search']);
+    $this->analytics->summary($query);
+    $sent = $this->clickhouse->queries[0];
+
+    expect($sent['sql'])->toContain(
+        'WITH (events.name = {f0:String} AND events.channel = {f1:String}) AS matched',
+        "countIf(name != 'engagement') AS interactions",
+        'WHERE events.project_id IN {projects:Array(UUID)}',
+        'HAVING pv > 0 OR ev > 0',
+    )->and($sent['params']['f0'])->toBe('Signup')
+        ->and($sent['params']['f1'])->toBe('Search')
+        ->and($sent['params']['projects'])->toBe($query->projectIds);
 });
