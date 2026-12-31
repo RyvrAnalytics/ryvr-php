@@ -157,3 +157,18 @@ it('matches page filters to the stored path without trailing slashes', function 
 
     expect($this->clickhouse->queries[0]['params']['f0'])->toBe($expected);
 })->with([['/', '/'], ['/pricing/', '/pricing'], ['!/docs///', '/docs'], ['/blog/*/', '/blog/%']]);
+
+it('counts matching events without reducing visits to matching rows', function () {
+    $query = $this->query->withFilters(['event' => 'Signup', 'channel' => 'Search']);
+    $this->analytics->summary($query);
+    $sent = $this->clickhouse->queries[0];
+
+    expect($sent['sql'])->toContain(
+        'WITH (events.name = {f0:String} AND events.channel = {f1:String}) AS matched',
+        "countIf(name != 'engagement') AS interactions",
+        'WHERE events.project_id IN {projects:Array(UUID)}',
+        'HAVING pv > 0 OR ev > 0',
+    )->and($sent['params']['f0'])->toBe('Signup')
+        ->and($sent['params']['f1'])->toBe('Search')
+        ->and($sent['params']['projects'])->toBe($query->projectIds);
+});

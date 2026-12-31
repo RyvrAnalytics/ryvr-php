@@ -715,6 +715,21 @@ class Analytics
      */
     private function sessionsSql(Query $query, array &$params): string
     {
+        if (isset($query->filters['page']) || isset($query->filters['event'])) {
+            // Match views and events, but measure the whole in-period visit for
+            // bounce rate and duration. Never widen the project or time range.
+            $range = $this->where($query->withFilters([]), $params);
+            $matched = $this->filterSql($query, $params);
+
+            return "WITH ({$matched}) AS matched SELECT project_id, session_id, any(visitor_id) AS visitor_id,"
+                ." countIf(name = 'pageview' AND matched) AS pv, countIf(name NOT IN ('pageview', 'engagement') AND matched) AS ev,"
+                ." countIf(name != 'engagement') AS interactions,"
+                ." greatest(dateDiff('second', min(ts), max(ts)), intDiv(sum(engagement_ms), 1000)) AS duration,"
+                ." argMinIf(pathname, ts, name = 'pageview' AND matched) AS entry_page, argMaxIf(pathname, ts, name = 'pageview' AND matched) AS exit_page,"
+                .' anyIf(events.channel, matched) AS channel'
+                ." FROM events WHERE {$range} GROUP BY project_id, session_id HAVING pv > 0 OR ev > 0";
+        }
+
         return 'SELECT project_id, session_id, any(visitor_id) AS visitor_id,'
             ." countIf(name = 'pageview') AS pv, countIf(name NOT IN ('pageview', 'engagement')) AS ev,"
             ." countIf(name != 'engagement') AS interactions,"
@@ -739,8 +754,18 @@ class Analytics
         // Columns are qualified because some queries select a value under its column's name.
         $sql = 'events.project_id IN {projects:Array(UUID)} AND events.ts >= {from:DateTime64(3)} AND events.ts < {to:DateTime64(3)}';
 
+        return $query->filters === [] ? $sql : $sql.' AND '.$this->filterSql($query, $params);
+    }
+
+    /** @param  array<string, mixed>  $params */
+    private function filterSql(Query $query, array &$params): string
+    {
+        $sql = '';
         $i = 0;
         foreach ($query->filters as $dimension => $value) {
+            if ($i > 0) {
+                $sql .= ' AND ';
+            }
             $column = 'events.'.Query::DIMENSIONS[$dimension];
             $negate = str_starts_with($value, '!');
             $value = $negate ? substr($value, 1) : $value;
@@ -752,10 +777,10 @@ class Analytics
 
             if ($dimension === 'page' && str_contains($value, '*')) {
                 $params[$name] = self::likePattern($value);
-                $sql .= " AND {$column} ".($negate ? 'NOT LIKE' : 'LIKE')." {{$name}:String}";
+                $sql .= "{$column} ".($negate ? 'NOT LIKE' : 'LIKE')." {{$name}:String}";
             } else {
                 $params[$name] = $value;
-                $sql .= " AND {$column} ".($negate ? '!=' : '=')." {{$name}:String}";
+                $sql .= "{$column} ".($negate ? '!=' : '=')." {{$name}:String}";
             }
         }
 
