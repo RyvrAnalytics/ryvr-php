@@ -195,9 +195,12 @@ final class Query
 
     public function cacheKey(string $kind, mixed ...$extra): string
     {
+        $filters = $this->filters;
+        ksort($filters);
+
         return 'ryvr:q:'.hash('sha256', serialize([
             $kind, $this->projectIds, $this->from->getTimestamp(), $this->to->getTimestamp(),
-            $this->timezone, $this->filters, $extra,
+            $this->timezone, $filters, $extra,
         ]));
     }
 }

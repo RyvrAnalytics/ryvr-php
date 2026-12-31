@@ -32,3 +32,12 @@ it('preserves elapsed time for intraday comparisons', function () {
 
     expect($query->previous()->from->getTimestamp())->toBe($start->getTimestamp() - 7200);
 });
+
+it('reuses cached reports when filters arrive in a different order', function () {
+    $filters = ['country' => 'CA', 'page' => '/blog/*'];
+    $query = Query::forPeriod(['site'], '7d', filters: $filters);
+
+    expect($query->cacheKey('summary'))->toBe($query->withFilters(array_reverse($filters))->cacheKey('summary'))
+        ->and($query->cacheKey('summary'))->not->toBe($query->withFilters(['country' => 'CA'])->cacheKey('summary'))
+        ->and($query->filters)->toBe($filters);
+});
