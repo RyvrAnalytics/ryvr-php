@@ -744,6 +744,10 @@ class Analytics
             $column = 'events.'.Query::DIMENSIONS[$dimension];
             $negate = str_starts_with($value, '!');
             $value = $negate ? substr($value, 1) : $value;
+            if ($dimension === 'page' && str_ends_with($value, '/')) {
+                $value = rtrim($value, '/');
+                $value = $value === '' ? '/' : $value;
+            }
             $name = 'f'.$i++;
 
             if ($dimension === 'page' && str_contains($value, '*')) {

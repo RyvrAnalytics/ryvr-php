@@ -151,3 +151,9 @@ it('bounds every live query at the current time', function () {
         expect($sent['sql'])->toContain('ts <= now64(3)');
     }
 });
+
+it('matches page filters to the stored path without trailing slashes', function (string $page, string $expected) {
+    $this->analytics->breakdown($this->query->withFilters(['page' => $page]), 'country');
+
+    expect($this->clickhouse->queries[0]['params']['f0'])->toBe($expected);
+})->with([['/', '/'], ['/pricing/', '/pricing'], ['!/docs///', '/docs'], ['/blog/*/', '/blog/%']]);
